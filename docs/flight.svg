@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="270" viewBox="0 0 1280 270" role="img" aria-labelledby="t">
+<title id="t">雁回 · YanHui Mail — 山海有尽，来信有期。</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ecf2ff"/><stop offset=".7" stop-color="#fcfdff"/><stop offset="1" stop-color="#cedbf7"/></linearGradient>
+ <linearGradient id="mist" x2=".1" y2="1"><stop stop-color="#8ca4dc"/><stop offset="1" stop-color="#dce6fc"/></linearGradient>
+ <path id="bird" d="M0 2Q14 2 20 12Q29 1 45 0Q27 5 21 18Q14 8 0 2Z"/>
+ <clipPath id="frame"><rect width="1280" height="270" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1280" height="270" fill="url(#sky)"/>
+<circle cx="1036" cy="125" r="46" fill="#ffcb9b"/>
+<path d="M0 154L58 146 145 182 193 175 276 208 350 206 414 220 611 210 670 187 718 193 860 135 906 147 953 130 1060 158 1189 84 1220 90 1280 68V221H0" fill="url(#mist)" opacity=".63"/>
+<path d="M300 228L672 199 715 191 779 198 961 150 1002 166 1086 138 1138 147 1280 97V216Z" fill="url(#mist)"/>
+<path d="M0 162Q76 166 149 199T351 228L0 236ZM1280 123L1161 161 1113 165 1030 194 797 209 1280 228Z" fill="#89a1d5"/>
+<path d="M0 187L120 215 181 234 355 251 0 269ZM1280 172Q1167 179 1114 210L1003 226 1182 244 1280 271Z" fill="#516eaf"/>
+<g fill="#fff" opacity=".8"><ellipse cx="995" cy="219" rx="53" ry="1.2"/><ellipse cx="1020" cy="237" rx="39" ry="1.5"/><ellipse cx="981" cy="246" rx="39" ry="1"/><ellipse cx="1050" cy="257" rx="60" ry="1.6"/></g>
+<g fill="#304575"><use href="#bird" transform="translate(778 95) rotate(-12)"/><use href="#bird" transform="translate(848 63) rotate(9) scale(.7)"/><use href="#bird" transform="translate(735 66) rotate(-6) scale(.5)"/></g>
+<g transform="translate(92 53) scale(1.57)"><path fill="#455bd0" d="M0 8L20 15 39 2 25 30 17 24 9 36 11 21Z"/><path fill="#93a9ff" d="M0 8L20 15 11 21Z"/><path fill="#20356b" d="M9 36L16 21 39 2 11 21Z"/></g>
+<g fill="#21386d"><text x="174" y="104" font-family="Songti SC,SimSun,serif" font-weight="bold" font-size="50" letter-spacing="6">雁回</text><text x="313" y="99" font-family="Georgia,serif" letter-spacing="5" font-size="24">YANHUI MAIL</text>
+<text x="96" y="161" font-family="Songti SC,SimSun,serif" font-size="26" letter-spacing="5">山海有尽，来信有期。</text></g>
+</g></svg>

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.venv/
+.env*
+config.json
+*.pem
+*.key
+*.log
+*.enc
+*.eml
+*.pst
+__pycache__/
+.ruff_cache/
+*.pyc
+.DS_Store
+.vscode/
+.idea/

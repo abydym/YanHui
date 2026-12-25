@@ -1,0 +1,12 @@
+{
+  "host": "mail.example.org",
+  "issuer": "https://team-name.cloudflareaccess.com",
+  "audience": "replace-with-access-application-aud",
+  "email": "owner@example.org",
+  "imap": {
+    "host": "imap.example.org",
+    "port": 993,
+    "username": "inbox@example.org",
+    "app_password": ""
+  }
+}

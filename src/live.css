@@ -1,0 +1,51 @@
+.live .secure {
+  background: var(--selected);
+  color: var(--accent);
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.live .list {
+  flex: 1;
+}
+.live .pages {
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-top: 1px solid var(--line);
+}
+.live .empty button {
+  margin: 16px auto;
+}
+.live .copy {
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+}
+.live .info {
+  color: var(--quiet);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 2;
+}
+.live aside footer small {
+  padding: 16px 12px;
+}
+.live .row:disabled {
+  opacity: 0.85;
+}
+.live .who time {
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .live .who {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .live .who time {
+    width: 100%;
+    padding-left: 47px;
+  }
+  .live .bar {
+    gap: 5px;
+  }
+}
