@@ -1,4 +1,4 @@
-"""Read-only IMAP adapter. Only request the selected text part."""
+"""IMAP reader. Only request the selected text part."""
 
 import base64
 import binascii
@@ -28,7 +28,7 @@ class Problem(Exception):
 
 class LimitedIMAP(imaplib.IMAP4_SSL):
     def read(self, size):
-        if size > LIMIT:
+        if size > 4 * 1024**2:
             raise Problem("large")
         return super().read(size)
 
@@ -49,7 +49,7 @@ def connect(config):
     )
     checked(client.login(config["username"], config["app_password"]))
     if "ID" in client.capabilities:
-        checked(client._simple_command("ID", '("name" "YanHui Mail" "version" "0.2")'))
+        checked(client._simple_command("ID", '("name" "YanHui Mail" "version" "0.3")'))
     return client
 
 

@@ -33,6 +33,8 @@ npm run build
 YanHui/
 ├── dist/                   # 整个构建目录，含 assets/
 ├── backend/
+│   ├── features.py
+│   ├── letters.py
 │   ├── web_server.py
 │   └── mailbox_worker.py
 ├── config.example.json
@@ -124,5 +126,21 @@ WantedBy=default.target
 ## 离线测试
 
 在含测试文件的源码目录运行 `.venv/bin/python -B -m unittest discover -s backend`。测试使用虚构的邮件、身份和密钥，不要求生产配置。部署到具体服务商之前，仍需按上方步骤验证兼容性。
+
+## 写信与草稿
+
+默认 `smtp` 为 null，仅提供读取功能。要写信，在服务器私有配置中将这一项改为如下对象。只支持隐式 TLS，发件人固定在服务端。不能把授权码放进前端环境变量。
+
+```json
+{
+  "host":"smtp.example.org", "port":465,
+  "username":"sender@example.org", "password":"REPLACE_LOCALLY",
+  "sender":"sender@example.org", "name":"Sender"
+}
+```
+
+先确认 IMAP 已识别草稿箱和已发送。写信窗口手动保存，只有雁回创建且能在本机回执中核对的草稿可续写。先保存新版再按 UID 清理旧版，缺少 UIDPLUS 时保留旧稿。其他客户端修改后可能需要重新打开，切勿同时编辑同一封信。
+
+发送前需确认收件人。SMTP 接受后再向已发送写入副本，若服务商会自动保存，可能产生重复副本。结果未知请先核对，不要重复发送。服务器在 `~/.local/state/yanhui/receipts.db` 中保存操作编号、请求摘要、时间和状态，不保存已完成信件的正文。删除回执将使旧草稿无法在雁回续写。请保护该目录。
 
 [回到雁回](../README.md)

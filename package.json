@@ -2,7 +2,7 @@
   "name": "yanhui-mail",
   "private": true,
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "scripts": {
     "build": "tsc --noEmit && vite build --base /yanhui/",
     "demo": "vite --mode demo --host 127.0.0.1",

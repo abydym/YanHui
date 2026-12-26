@@ -3,6 +3,7 @@
   "issuer": "https://team-name.cloudflareaccess.com",
   "audience": "replace-with-access-application-aud",
   "email": "owner@example.org",
+  "smtp": null,
   "imap": {
     "host": "imap.example.org",
     "port": 993,

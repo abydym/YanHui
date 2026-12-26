@@ -1,0 +1,42 @@
+.compose {
+  width: min(660px, 95vw);
+  overflow-wrap: anywhere;
+}
+.compose fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.compose fieldset[disabled] {
+  opacity: 0.8;
+}
+.compose [hidden] {
+  display: none;
+}
+.compose .note,
+.compose .muted {
+  margin: 10px 0;
+}
+.compose textarea {
+  margin: 0;
+  min-height: 115px;
+  height: clamp(115px, 32dvh, 380px);
+}
+.live .secure + .primary {
+  margin-top: 12px;
+}
+.live .toast {
+  pointer-events: auto;
+  cursor: pointer;
+}
+@media (max-width: 620px) {
+  .compose {
+    max-height: 96dvh;
+    margin: auto;
+    padding: 15px;
+  }
+  .compose textarea {
+    height: 26dvh;
+  }
+}

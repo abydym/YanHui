@@ -69,16 +69,37 @@ const boxes = {
     },
   ],
 };
+const drafts = new Map<string, object>();
 export function respond(input: object) {
+  const q = input as import("./Compose").Draft & { op: string; id: string };
+  if (q.op === "edit") return drafts.get(q.id);
+  if (q.op === "send" || q.op === "save") {
+    const key = crypto.randomUUID();
+    const target = q.op === "send" ? boxes.sent : boxes.drafts;
+    target.unshift({
+      ...data[0],
+      id: key,
+      title: q.subject,
+      name: q.to || "未填收件人",
+      to: q.to,
+      text: q.text,
+      star: false,
+    });
+    if (q.draft) boxes.drafts = boxes.drafts.filter((x) => x.id !== q.draft);
+    if (q.op === "save") drafts.set(key, q);
+    return { state: q.op === "send" ? "sent" : "saved" };
+  }
   const { op, box, id } = input as {
     op: string;
     box: keyof typeof boxes;
     id?: string;
   };
   const items = boxes[box];
-  if (op === "list") return { items, page: 0, pages: 1, total: items.length };
+  if (op === "list")
+    return { compose: true, items, page: 0, pages: 1, total: items.length };
   return {
     text: items.find((m) => m.id === id)?.text || "",
+    editable: drafts.has(q.id),
     clipped: false,
     other: 0,
     html: false,

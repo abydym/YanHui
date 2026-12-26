@@ -16,6 +16,7 @@ import {
   Star,
   X,
 } from "lucide-react";
+import { Compose, fresh, type Draft } from "./Compose";
 import { brand } from "./brand";
 import { Mark } from "./Scenery";
 import { defaults, modes, themes, variables, type Appearance } from "./theme";
@@ -32,8 +33,22 @@ type Header = {
   star: boolean;
   size: number;
 };
-type Page = { items: Header[]; total: number; page: number; pages: number };
-type Body = { text: string; clipped: boolean; other: number; html: boolean };
+type Page = {
+  compose?: boolean;
+  items: Header[];
+  total: number;
+  page: number;
+  pages: number;
+};
+type Body = {
+  replyTo?: string;
+  reference?: string;
+  editable?: boolean;
+  text: string;
+  clipped: boolean;
+  other: number;
+  html: boolean;
+};
 type Box = "inbox" | "sent" | "drafts";
 const boxes = [
   ["inbox", "收件箱", Inbox],
@@ -65,7 +80,8 @@ async function api<T>(data: object): Promise<T> {
     redirect: "manual",
   });
   if (res.type === "opaqueredirect" || res.status === 401) {
-    location.replace("/yanhui/");
+    if (!["send", "save"].includes((data as { op: string }).op))
+      location.replace("/yanhui/");
     throw Error("connection");
   }
   if (!res.ok) throw Error("connection");
@@ -103,6 +119,8 @@ function App() {
   const [query, search] = useState("");
   const [filter, change] = useState("全部");
   const [drawer, menu] = useState(false);
+  const [editor, edit] = useState<Draft>();
+  const [notice, notify] = useState("");
   const [ended, finish] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -182,6 +200,7 @@ function App() {
         e.altKey ||
         e.metaKey ||
         dialog.current?.open ||
+        editor ||
         e.isComposing ||
         wait ||
         ended
@@ -266,8 +285,20 @@ function App() {
             </div>
             <div className="line secure">
               <LockKeyhole />
-              {demo ? "示例信件" : "只读邮箱"}
+              {demo ? "示例信件" : page.compose ? "个人邮箱" : "只读邮箱"}
             </div>
+            {page.compose && (
+              <button
+                className="primary"
+                onClick={() => {
+                  menu(false);
+                  edit(fresh());
+                }}
+              >
+                <FilePenLine />
+                写信
+              </button>
+            )}
             {!demo && webmail && (
               <button
                 className="primary"
@@ -275,7 +306,7 @@ function App() {
                 onClick={() => location.assign(webmail)}
               >
                 <FilePenLine />
-                写信与管理
+                原邮箱
               </button>
             )}
             <nav>
@@ -320,7 +351,15 @@ function App() {
                 </button>
                 <h1>{title}</h1>
                 <small>{page.total} 封</small>
-                <small className="mobile">只读</small>
+                {page.compose && (
+                  <button
+                    className="mobile"
+                    aria-label="写信"
+                    onClick={() => edit(fresh())}
+                  >
+                    <FilePenLine />
+                  </button>
+                )}
                 <button
                   className="push"
                   aria-label="刷新列表"
@@ -416,7 +455,7 @@ function App() {
                 <button aria-label="返回列表" onClick={back}>
                   <ArrowLeft />
                 </button>
-                <small>{title}　·　只读</small>
+                <small>{title}</small>
                 <small className="push">
                   {Math.ceil(current.size / 1024)} KB
                 </small>
@@ -449,7 +488,46 @@ function App() {
                         <p>另有 {body.other} 个附件或内嵌部分，未下载。</p>
                       )}
                       {body.html && <p>HTML 已转为纯文本，未加载外部图片。</p>}
-                      <small>只读预览 · 保留原邮件状态</small>
+                      <small>阅读时保留原邮件状态</small>
+                      {box === "inbox" && page.compose && (
+                        <button
+                          className="outline"
+                          onClick={() =>
+                            edit({
+                              ...fresh(),
+                              to: body.replyTo ?? current.to,
+                              subject:
+                                "Re: " + current.title.replace(/^re:\s*/i, ""),
+                              reply: body.reference,
+                            })
+                          }
+                        >
+                          回复
+                        </button>
+                      )}
+                      {box === "drafts" &&
+                        page.compose &&
+                        (body.editable ? (
+                          <button
+                            className="outline"
+                            disabled={wait}
+                            onClick={() =>
+                              load(async () => {
+                                const draft = await api<Draft>({
+                                  op: "edit",
+                                  box,
+                                  id: current.id,
+                                });
+                                if (!draft) throw Error("identity");
+                                edit({ ...draft, draft: current.id });
+                              })
+                            }
+                          >
+                            续写草稿
+                          </button>
+                        ) : (
+                          <p>其他客户端的草稿请在原邮箱继续编辑。</p>
+                        ))}
                     </div>
                   </>
                 )}
@@ -461,6 +539,22 @@ function App() {
               <h2>{status}</h2>
               <small>{brand.motto}</small>
             </article>
+          )}
+          {editor && (
+            <Compose
+              initial={editor}
+              api={api}
+              done={(folder, msg) => {
+                edit(undefined);
+                if (msg) notify(msg);
+                if (folder) list(folder);
+              }}
+            />
+          )}
+          {notice && (
+            <button className="toast" role="status" onClick={() => notify("")}>
+              {notice} ×
+            </button>
           )}
           <dialog ref={dialog}>
             <div className="line">
@@ -501,8 +595,8 @@ function App() {
               </div>
             </div>
             <p className="muted">
-              只读模式不会修改邮件或下载附件。搜索和筛选只作用于本页。可用 J、K
-              切换邮件，按 / 搜索，Esc 返回。写信、回复和附件请使用原邮箱。
+              打开邮件时保留未读状态。搜索和筛选只作用于本页。可用 J、K
+              切换邮件，按 / 搜索，Esc 返回。草稿需手动保存。
             </p>
           </dialog>
         </div>

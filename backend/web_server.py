@@ -7,7 +7,9 @@ import re
 import threading
 from pathlib import Path
 
+import features
 import jwt
+import letters
 import mailbox_worker as mail
 from waitress import serve
 
@@ -87,8 +89,9 @@ def authorized(env, config, keys):
 
 
 class Session:
-    def __init__(self, imap):
-        self.imap = imap
+    def __init__(self, config):
+        self.config = config
+        self.imap = config["imap"]
         self.lock = threading.Lock()
         self.client = None
         self.timer = None
@@ -113,7 +116,7 @@ class Session:
                     if not reused:
                         self.client = mail.connect(self.imap)
                         self.folders = mail.discover(self.client)
-                    result = mail.handle(self.client, self.folders, q)
+                    result = features.perform(self.client, self.folders, q, self.config)
                     self.timer = threading.Timer(55, self.release)
                     self.timer.daemon = True
                     self.timer.start()
@@ -123,6 +126,8 @@ class Session:
                     self.client = None
                     if isinstance(exc, mail.Problem):
                         return {"error": str(exc)}
+                    if q["op"] in ("save", "send"):
+                        return {"error": "uncertain"}
                     if not reused or attempt:
                         return {"error": "connection"}
         finally:
@@ -130,6 +135,8 @@ class Session:
 
 
 def valid(q):
+    if features.valid(q):
+        return True
     if not isinstance(q, dict) or q.get("box") not in ("inbox", "sent", "drafts"):
         return False
     if q.get("op") == "list":
@@ -175,7 +182,7 @@ def app(env, start, *, config, keys, session):
         length = int(env.get("CONTENT_LENGTH") or 0)
         if (
             env.get("CONTENT_TYPE", "").lower() != "application/json"
-            or not 1 <= length <= 512
+            or not 1 <= length <= letters.MAX_REQUEST
         ):
             raise ValueError()
         request = json.loads(env["wsgi.input"].read(length))
@@ -198,9 +205,7 @@ if __name__ == "__main__":
         raise SystemExit("Missing dist/. Run npm run build first.")
     config = read_config()
     keys = jwt.PyJWKClient(config["issuer"] + "/cdn-cgi/access/certs", timeout=6)
-    application = partial(
-        app, config=config, keys=keys, session=Session(config["imap"])
-    )
+    application = partial(app, config=config, keys=keys, session=Session(config))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_AS, (256 * 1024**2,) * 2)
     logging.basicConfig(level=logging.WARNING)
@@ -210,7 +215,7 @@ if __name__ == "__main__":
         port=18081,
         threads=3,
         connection_limit=24,
-        max_request_body_size=1024,
+        max_request_body_size=letters.MAX_REQUEST,
         max_request_header_size=32768,
         channel_timeout=65,
         expose_tracebacks=False,
